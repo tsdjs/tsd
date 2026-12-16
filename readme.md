@@ -134,7 +134,16 @@ When searching for `.test-d.ts` files and executing them, `tsd` does the followi
 
 ### expectType&lt;T&gt;(expression: T)
 
-Asserts that the type of `expression` is identical to type `T`.
+When you run `tsd`, it checks that the type of `expression` is identical to `T`. In an editor or under `tsc`, the function signature checks only that `expression` is assignable to `T`.
+
+```ts
+import {expectType} from 'tsd';
+
+declare const user: {id: number; name: string};
+
+// TypeScript accepts this call. The tsd CLI reports that the types differ.
+expectType<{id: number}>(user);
+```
 
 ### expectNotType&lt;T&gt;(expression: any)
 
