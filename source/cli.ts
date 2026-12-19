@@ -16,7 +16,7 @@ const cli = meow(`
 
 	Options
 	  --typings    -t  Type definition file to test  [Default: "types" property in package.json]
-	  --files      -f  Glob of files to test         [Default: '/path/test-d/**/*.test-d.ts' or '.tsx']
+	  --files      -f  Glob of files to test         [Default: *.test-d.{ts,tsx,mts,cts}]
 	  --show-diff      Show type error diffs         [Default: don't show]
 
 	Examples

@@ -13,7 +13,7 @@ test('throw if no type definition was found', async t => {
 
 test('throw if no test is found', async t => {
 	const cwd = path.join(__dirname, 'fixtures/no-test');
-	await t.throwsAsync(tsd({cwd}), {message: `The test file \`index.test-d.ts\` or \`index.test-d.tsx\` does not exist in \`${cwd}\`. Create one and try again.`});
+	await t.throwsAsync(tsd({cwd}), {message: `Could not find any of the test files index.test-d.ts, index.test-d.tsx, index.test-d.mts, index.test-d.cts in \`${cwd}\`. Create one and try again.`});
 });
 
 test('return diagnostics', async t => {
@@ -248,6 +248,23 @@ test('support default test directory', async t => {
 	const diagnostics = await tsd({cwd: path.join(__dirname, 'fixtures/test-directory/default')});
 
 	verify(t, diagnostics, []);
+});
+
+for (const directory of ['modules', 'modules-subdir']) {
+	test(`discover .mts and .cts tests in ${directory}`, async t => {
+		const cwd = path.join(__dirname, 'fixtures/test-directory', directory);
+		const diagnostics = await tsd({cwd});
+
+		t.deepEqual(diagnostics.map(diagnostic => path.basename(diagnostic.fileName)).sort(), [
+			'index.test-d.cts',
+			'index.test-d.mts',
+		]);
+	});
+}
+
+test('do not treat module declarations as tests', async t => {
+	const cwd = path.join(__dirname, 'fixtures/test-directory/modules-empty');
+	await t.throwsAsync(tsd({cwd}), {message: /Could not find any of the test files/});
 });
 
 test('support tsx in subdirectory', async t => {
