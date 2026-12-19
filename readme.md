@@ -124,7 +124,7 @@ When searching for `.test-d.ts` files and executing them, `tsd` does the followi
 
 2. Finds a `.d.ts` file, checking to see if one was specified manually or in the `types` field of the `package.json`. If neither is found, attempts to find one in the project directory named the same as the `main` field of the `package.json` or `index.d.ts`. Fails if no `.d.ts` file is found.
 
-3. Finds `.test-d.ts` and `.test-d.tsx` files, which can either be in the project's root directory, a [specific folder](#test-directory) (by default `/[project-root]/test-d`), or specified individually [programatically](#testfiles) or via [the CLI](#via-the-cli). Fails if no test files are found.
+3. Finds `.test-d.ts`, `.test-d.tsx`, `.test-d.mts` and `.test-d.cts` files, which can either be in the project's root directory, a [specific folder](#test-directory) (by default `/[project-root]/test-d`), or specified individually [programatically](#testfiles) or via [the CLI](#via-the-cli). Fails if no test files are found.
 
 4. Runs the `.test-d.ts` files through the TypeScript compiler and statically analyzes them for errors.
 
@@ -304,6 +304,6 @@ Path to the type definition file you want to test. This can be useful when using
 ##### testFiles
 
 Type: `string[]`\
-Default: Finds files with `.test-d.ts` or `.test-d.tsx` extension.
+Default: Finds files with the `.test-d.ts`, `.test-d.tsx`, `.test-d.mts` or `.test-d.cts` extension.
 
 An array of test files with their path. Uses [globby](https://github.com/sindresorhus/globby) under the hood so that you can fine tune test file discovery.

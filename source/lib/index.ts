@@ -57,19 +57,21 @@ const findTestFiles = async (typingsFilePath: string, options: Options & {config
 	// Return only the filename if the `typingsFile` option is used.
 	const typingsFile = normalizeTypingsFilePath(typingsFilePath, options);
 
-	const testFile = typingsFile.replace(/\.d\.ts$/, '.test-d.ts');
-	const tsxTestFile = typingsFile.replace(/\.d\.ts$/, '.test-d.tsx');
 	const testDir = options.config.directory;
+	const extensions = ['ts', 'tsx', 'mts', 'cts'];
+	const candidates = extensions.map(extension => typingsFile.replace(/\.d\.[cm]?ts$/, `.test-d.${extension}`));
 
-	let testFiles = await globby([testFile, tsxTestFile], {cwd: options.cwd});
-	const testDirExists = await pathExists(path.join(options.cwd, testDir));
-
-	if (testFiles.length === 0 && !testDirExists) {
-		throw new TsdError(`The test file \`${testFile}\` or \`${tsxTestFile}\` does not exist in \`${options.cwd}\`. Create one and try again.`);
-	}
+	let testFiles = await globby(candidates, {cwd: options.cwd});
 
 	if (testFiles.length === 0) {
-		testFiles = await globby([`${testDir}/**/*.ts`, `${testDir}/**/*.tsx`], {cwd: options.cwd});
+		testFiles = await globby(extensions.map(extension => `${testDir}/**/*.${extension}`), {
+			cwd: options.cwd,
+			ignore: ['**/*.d.mts', '**/*.d.cts'],
+		});
+	}
+
+	if (testFiles.length === 0 && (/\.d\.[cm]ts$/.test(typingsFile) || !(await pathExists(path.join(options.cwd, testDir))))) {
+		throw new TsdError(`Could not find any of the test files ${candidates.join(', ')} in \`${options.cwd}\`. Create one and try again.`);
 	}
 
 	return testFiles.map(fileName => path.join(options.cwd, fileName));
